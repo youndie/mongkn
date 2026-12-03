@@ -19,7 +19,13 @@
   //
   // Second on purpose: package rules concatenate in the order the presets are named, and the
   // harness rule has to land after the base preset's "a major of anything that ships gets a human".
-  extends: ["github>youndie/sborka", "github>youndie/sborka:automerge-harness"],
+  //
+  // sborka's `automerge-own` is extended third (2026-12-03), so non-major bumps of the portfolio's
+  // own artefacts (`io.github.youndie.*`) merge themselves on green, the way the harness does. Both
+  // of its preconditions were checked on `main` that day: a pull request runs the build, and a
+  // merge to `main` deploys nothing by itself. A rule below the extends that names one of these
+  // artefacts still wins.
+  extends: ["github>youndie/sborka", "github>youndie/sborka:automerge-harness", "github>youndie/sborka:automerge-own"],
 
   // Lower than the preset's 5, and still deliberate now that the harness merges itself: what this
   // number throttles is the queue a PERSON has to read — the driver pair, the test server and the
