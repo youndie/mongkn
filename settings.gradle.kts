@@ -22,7 +22,7 @@ pluginManagement {
 plugins {
     // The repositories with their content filters, the shared `wip` catalog, and the check that this
     // repository's `.editorconfig` is the one the rest of them use.
-    id("io.github.youndie.sborka.settings") version "0.5.0.140"
+    id("io.github.youndie.sborka.settings") version "0.5.0.142"
 }
 
 include(":mongkn-core")

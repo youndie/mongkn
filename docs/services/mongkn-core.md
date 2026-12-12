@@ -5,7 +5,7 @@ type: service
 status: active
 module: :mongkn-core
 tech_stack: [Kotlin/Native, cinterop, kotlinx.coroutines]
-targets: [macosArm64, macosX64, linuxX64]
+targets: [macosArm64, linuxX64]
 owner: unassigned
 depends_on:
   - libmongoc (системная библиотека, 2.x)
