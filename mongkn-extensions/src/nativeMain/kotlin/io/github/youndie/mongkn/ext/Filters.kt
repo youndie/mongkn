@@ -81,32 +81,58 @@ internal fun String.compare(
  */
 internal fun bsonOf(value: Any?): BsonValue =
     when (value) {
-        null -> BsonNull
+        null -> {
+            BsonNull
+        }
 
-        is BsonValue -> value
+        is BsonValue -> {
+            value
+        }
 
-        is String -> BsonString(value)
+        is String -> {
+            BsonString(value)
+        }
 
-        is Int -> BsonInt32(value)
+        is Int -> {
+            BsonInt32(value)
+        }
 
-        is Long -> BsonInt64(value)
+        is Long -> {
+            BsonInt64(value)
+        }
 
-        is Double -> BsonDouble(value)
+        is Double -> {
+            BsonDouble(value)
+        }
 
-        is Float -> BsonDouble(value.toDouble())
+        is Float -> {
+            BsonDouble(value.toDouble())
+        }
 
-        is Boolean -> BsonBoolean(value)
+        is Boolean -> {
+            BsonBoolean(value)
+        }
 
-        is Short -> BsonInt32(value.toInt())
+        is Short -> {
+            BsonInt32(value.toInt())
+        }
 
-        is Byte -> BsonInt32(value.toInt())
+        is Byte -> {
+            BsonInt32(value.toInt())
+        }
 
-        is Enum<*> -> BsonString(value.name)
+        is Enum<*> -> {
+            BsonString(value.name)
+        }
 
-        is Collection<*> -> BsonArray(value.map(::bsonOf))
+        is Collection<*> -> {
+            BsonArray(value.map(::bsonOf))
+        }
 
-        else -> throw IllegalArgumentException(
-            "mongkn: значение типа ${value::class.simpleName} не переводится в BSON. " +
-                "Соберите его как BsonValue явно.",
-        )
+        else -> {
+            throw IllegalArgumentException(
+                "mongkn: значение типа ${value::class.simpleName} не переводится в BSON. " +
+                    "Соберите его как BsonValue явно.",
+            )
+        }
     }
