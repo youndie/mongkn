@@ -119,7 +119,7 @@ class UnreachableServerTest {
     fun `closing a client that never reached the server is safe`() =
         runTest {
             val client = connect()
-            runCatching { client.getDatabase("mongkn_unreachable").listCollectionNames() }
+            val _ = runCatching { client.getDatabase("mongkn_unreachable").listCollectionNames() }
 
             client.close()
             clients.remove(client)

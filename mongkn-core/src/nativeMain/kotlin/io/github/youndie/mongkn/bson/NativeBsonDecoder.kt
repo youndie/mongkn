@@ -110,11 +110,15 @@ private class NativeRootDecoder(
 
     override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder =
         when (descriptor.kind) {
-            StructureKind.CLASS, StructureKind.OBJECT -> NativeDocumentDecoder(iter, arena, serializersModule)
+            StructureKind.CLASS, StructureKind.OBJECT -> {
+                NativeDocumentDecoder(iter, arena, serializersModule)
+            }
 
-            else -> throw SerializationException(
-                "mongkn: корнем документа может быть только класс, получено ${descriptor.kind}",
-            )
+            else -> {
+                throw SerializationException(
+                    "mongkn: корнем документа может быть только класс, получено ${descriptor.kind}",
+                )
+            }
         }
 }
 

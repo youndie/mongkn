@@ -212,11 +212,11 @@ public class ClientSession internal constructor(
                 try {
                     body()
                 } catch (e: MongoException) {
-                    runCatching { abortTransaction() }
+                    runCatching { abortTransaction() }.exceptionOrNull()?.let(e::addSuppressed)
                     if (e.isTransientTransaction && deadline.hasNotPassedNow()) continue
                     throw e
                 } catch (e: Throwable) {
-                    runCatching { abortTransaction() }
+                    runCatching { abortTransaction() }.exceptionOrNull()?.let(e::addSuppressed)
                     throw e
                 }
 

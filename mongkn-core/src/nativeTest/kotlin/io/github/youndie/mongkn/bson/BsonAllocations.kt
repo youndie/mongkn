@@ -93,13 +93,13 @@ private val liveAllocations = AtomicLong(0)
 @OptIn(ExperimentalForeignApi::class, ExperimentalAtomicApi::class)
 private val countingMalloc =
     staticCFunction { bytes: size_t ->
-        malloc(bytes)?.also { liveAllocations.fetchAndAdd(1) }
+        malloc(bytes)?.also { val _ = liveAllocations.fetchAndAdd(1) }
     }
 
 @OptIn(ExperimentalForeignApi::class, ExperimentalAtomicApi::class)
 private val countingCalloc =
     staticCFunction { count: size_t, bytes: size_t ->
-        calloc(count, bytes)?.also { liveAllocations.fetchAndAdd(1) }
+        calloc(count, bytes)?.also { val _ = liveAllocations.fetchAndAdd(1) }
     }
 
 /**
@@ -111,10 +111,14 @@ private val countingRealloc =
     staticCFunction { mem: COpaquePointer?, bytes: size_t ->
         val result = realloc(mem, bytes)
         when {
-            mem == null && result != null -> liveAllocations.fetchAndAdd(1)
+            mem == null && result != null -> {
+                val _ = liveAllocations.fetchAndAdd(1)
+            }
 
             // `size_t` уже ULong на этой платформе — `toULong()` здесь ничего не делал.
-            mem != null && bytes == 0uL -> liveAllocations.fetchAndAdd(-1)
+            mem != null && bytes == 0uL -> {
+                val _ = liveAllocations.fetchAndAdd(-1)
+            }
         }
         result
     }
@@ -124,7 +128,7 @@ private val countingFree =
     staticCFunction { mem: COpaquePointer? ->
         // free(NULL) законен и ничего не освобождает — считать его нельзя.
         if (mem != null) {
-            liveAllocations.fetchAndAdd(-1)
+            val _ = liveAllocations.fetchAndAdd(-1)
             free(mem)
         }
     }
@@ -132,7 +136,7 @@ private val countingFree =
 @OptIn(ExperimentalForeignApi::class, ExperimentalAtomicApi::class)
 private val countingAlignedAlloc =
     staticCFunction { alignment: size_t, bytes: size_t ->
-        alignedAlloc(alignment, bytes)?.also { liveAllocations.fetchAndAdd(1) }
+        alignedAlloc(alignment, bytes)?.also { val _ = liveAllocations.fetchAndAdd(1) }
     }
 
 /**

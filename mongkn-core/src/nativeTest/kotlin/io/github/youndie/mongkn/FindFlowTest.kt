@@ -173,7 +173,7 @@ class FindFlowTest {
 
             val documents = (1..3).map { n -> document { put("_id", n) } }
             // Один из трёх — дубликат. При ordered = false остальные всё равно должны лечь.
-            runCatching { collection.insertMany(documents, ordered = false) }
+            val _ = runCatching { collection.insertMany(documents, ordered = false) }
 
             assertEquals(3L, collection.countDocuments())
         }
