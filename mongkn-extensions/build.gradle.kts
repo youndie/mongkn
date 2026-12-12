@@ -30,10 +30,6 @@ kotlin {
                 macosArm64()
             }
 
-            System.getProperty("os.name") == "Mac OS X" -> {
-                macosX64()
-            }
-
             System.getProperty("os.name") == "Linux" && System.getProperty("os.arch") == "aarch64" -> {
                 error(
                     "mongkn: Kotlin/Native не умеет компилировать на linux-aarch64 — см. :mongkn-core",
