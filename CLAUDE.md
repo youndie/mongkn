@@ -293,6 +293,22 @@ ktlint в гейте: плагин вешает `ktlintCheck` на `check`, по
 невкомпилированный бенчмарк тихо сгниёт на первом же рефакторинге внутренних API — так уже
 случилось бы при появлении `Target` в M14.
 
+## Мутационное тестирование
+
+`mongkn-core` и `mongkn-extensions` подключают конвенцию `io.github.youndie.sborka.mutation`:
+kaputt с версией из sborka. Пока `mutationTest` не назван, ничего не инструментируется; назван —
+мутируются строки, изменённые относительно `origin/main`. JVM-таргета нет, поэтому таргет —
+нативный хост:
+
+```bash
+./gradlew :mongkn-extensions:mutationTest -Pmutation.targets=macosArm64
+./gradlew :mongkn-core:mutationTest -Pmutation.targets=macosArm64 -Pmutation.tests=<классы через запятую>
+```
+
+Тестам клиента нужны серверы из `docker-compose.yml`; без них сужайте прогон
+`-Pmutation.tests` до классов без сервера и не читайте выживших клиентского слоя как вердикт.
+Выжившие первого прогона — M-93.
+
 ## Правило про документацию
 
 > **`main` описывает то, что есть.**
