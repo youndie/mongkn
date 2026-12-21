@@ -779,6 +779,59 @@ APM (M-39). Без spec-покрытия остались только `countDoc
 
 ## Вне вех
 
+- [ ] **M-93** Выжившие мутанты первого прогона kaputt (youndie/kaputt#5): закрыть дыры тестами,
+      клиентский слой прогнать с серверами.
+
+      `mongkn-core` и `mongkn-extensions` подключают конвенцию `sborka.mutation` (sborka
+      0.5.0.155, kaputt 0.1.0.18). Фиксов в коде библиотеки в `main` нет, поэтому оба модуля
+      прогнаны целиком (`-Pmutation.since` = первый коммит) на `macosArm64`, на M1-маке, без
+      MongoDB. В `mongkn-core` — только 10 классов без сервера: `Bson*Test`, `MongknInitTest`,
+      `NativeDecoderTest`, `SpecMatcherTest`.
+
+      | модуль | мутантов | убито | таймаут | выжило | время |
+      |---|---|---|---|---|---|
+      | `mongkn-core` | 1303 | 345 | 12 | 946 | 203 с |
+      | `mongkn-extensions` | 82 | 23 | 0 | 59 | 26 с |
+
+      **Клиентский слой — не вердикт.** 620 выживших в `mongkn-core` лежат вне BSON
+      (`CollectionOps`, `FindFlow`, `MongoClient`, `ClientSession` и др.); их тесты ходят в
+      сервер и в прогон не попали. Нужен повтор с топологиями из `docker-compose.yml`.
+
+      **BSON** (`BsonCodec`, `BsonDecoder`, `BsonEncoder`, `BsonValue`, `DocumentBuilder`,
+      `NativeBsonDecoder`): 339 убито, 2 таймаута, 326 выжило. Дыры, проверенные по коду:
+
+      - `NativeBsonDecoder.decodeValue` (`:153`–`:158`) не вызывается ни одним тестом: каждую
+        ветку `when` можно обратить.
+      - Расширение типов при чтении: `decodeLong` из `INT32` и `DATE_TIME` (`:206`, `:207`),
+        `decodeDouble` из `INT32` и `INT64` (`:214`, `:215`).
+      - Декодер последовательностей в `BsonDecoder` (`:304`–`:331`): `decodeSequentially`,
+        граница `decodeElementIndex`, `decodeNotNullMark` на последнем элементе, примитивы
+        `Short`/`Byte`/`Char`/`Float`.
+      - `BsonObjectId.generate` (`BsonValue.kt:110`–`:124`): байты времени и счётчика не
+        проверены — ни порядок, ни деление миллисекунд на 1000.
+      - `equals`/`hashCode`/`toString` значений (`BsonValue.kt:78`, `:161`–`:168`, `:200`,
+        `:256`, `:291`).
+      - Буфер decimal128 в 43 байта (`BsonCodec.kt:269`, `:416`): ни одного значения максимальной
+        длины.
+      - `DocumentBuilder.put` для `Boolean`, `null` и других перегрузок (`:62`–`:119`), запись
+        значений в `BsonEncoder` (`:184`–`:217`).
+
+      **Эквиваленты:**
+      - 23 замены длины ключа `-1` на `-2` в `bson_append_*` (22 в `BsonCodec.kt`): libbson
+        берёт `strlen` при любой отрицательной длине. Проверено программой против libbson 2.1.1:
+        `bson_append_int32(b, "abc", -2, 7)` даёт `{ "abc" : { "$numberInt" : "7" } }`.
+      - 99 строковых замен в BSON — тексты исключений и формы `toString`.
+
+      **`mongkn-extensions`:** операторы фильтров `$ne`, `$lt`, `$lte`, `$gte`, `$in`, `$exists`,
+      `$or`, `$nor` (`Filters.kt:36`–`:64`) и их двойники в `Scopes.kt` (`:49`–`:77`) можно
+      заменить на `""` — тесты проверяют не все операторы. Из `Indexes.kt` не убит ни один
+      мутант (14 из 14): направление `1`/`-1` (`:18`–`:33`), умолчания
+      `unique`/`sparse` (`:49`, `:50`), `expireAfterSeconds` и `name` (`:57`, `:58`). Эквиваленты — тексты
+      исключений в `BsonCoders.kt`, `Filters.kt:134`, `Scopes.kt:124`, `Updates.kt:38`.
+
+      Приёмка: дыры выше закрыты тестами; повтор `mongkn-core` без `-Pmutation.tests` с
+      поднятыми серверами записан здесь.
+
 
 - [x] **M-86** ~~Перенести настоящий сервис с MongoDB на mongkn.~~ **Сделано: внутренний сервис на Ktor,
       06.08.2026.** Запись оправдала себя полностью — она принесла больше, чем все внутренние
